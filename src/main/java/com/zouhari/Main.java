@@ -5,12 +5,11 @@ import com.zouhari.gestionexpeditions.model.Colis;
 import com.zouhari.gestionexpeditions.model.Site;
 import com.zouhari.gestionexpeditions.model.Troncon;
 import com.zouhari.gestionexpeditions.model.TypeSite;
-import com.zouhari.gestionexpeditions.model.strategy.TarifExpress;
-import com.zouhari.gestionexpeditions.model.strategy.TarifStandard;
 
 import com.zouhari.gestionexpeditions.model.*;
 import com.zouhari.gestionexpeditions.model.strategy.*;
 import com.zouhari.gestionexpeditions.model.adapter.*;
+
 /**
  * @author ZOUHARI Dyae errahmane
  * @Pseudo dezy
@@ -27,27 +26,40 @@ public class Main {
 
         Colis colis = new Colis("COL001", 2.5);
 
-        Troncon t1 = new Troncon(
-                casablanca, rabat, 90, new TarifStandard()
-        );
-
-        Troncon t2 = new Troncon(
-                rabat, kenitra, 45, new TarifExpress()
-        );
-
         Expedition expedition = new Expedition(colis);
 
-        expedition.ajouterTroncon(t1);
-        expedition.ajouterTroncon(t2);
-
-        System.out.printf("Cout expedition : %.2f DH%n",
-                expedition.estimerCout());
-
-        t2.setPolitiqueTarifaire(
-                new TarifAdapter(new AncienCalculateur())
+        expedition.ajouterTroncon(
+                new Troncon(casablanca, rabat, 90, new TarifStandard())
         );
 
-        System.out.printf("Cout avec Adapter : %.2f DH%n",
-                expedition.estimerCout());
+        expedition.ajouterTroncon(
+                new Troncon(rabat, kenitra, 45, new TarifExpress())
+        );
+
+        System.out.println("Etat : " + expedition.getEtat().getNom());
+
+        expedition.expedier();
+
+        System.out.println("Etat : " + expedition.getEtat().getNom());
+
+        try {
+            expedition.ajouterTroncon(
+                    new Troncon(kenitra, rabat, 45, new TarifStandard())
+            );
+        } catch (IllegalStateException e) {
+            System.out.println(e.getMessage());
+        }
+
+        expedition.confirmerLivraison();
+
+        System.out.println("Etat : " + expedition.getEtat().getNom());
+
+        try {
+            expedition.expedier();
+        } catch (IllegalStateException e) {
+            System.out.println(e.getMessage());
+        }
+
+        System.out.println("Etat final : " + expedition.getEtat().getNom());
     }
 }

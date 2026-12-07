@@ -3,6 +3,7 @@ package com.zouhari.gestionexpeditions.model;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import com.zouhari.gestionexpeditions.model.state.*;
 
 /**
  * @author ZOUHARI Dyae errahmane
@@ -12,12 +13,16 @@ public class Expedition {
 
     private final Colis colis;
     private final List<Troncon> itineraire = new ArrayList<>();
+    private EtatExpedition etat = new Preparation();
 
     public Expedition(Colis colis) {
         this.colis = Objects.requireNonNull(colis);
     }
 
     public void ajouterTroncon(Troncon troncon) {
+
+        etat.verifierModificationItineraire();
+
         Objects.requireNonNull(troncon);
 
         if (!itineraire.isEmpty()) {
@@ -48,6 +53,18 @@ public class Expedition {
         return itineraire.stream()
                 .mapToDouble(t -> t.calculerCout(colis.getPoids()))
                 .sum();
+    }
+
+    public void expedier() {
+        etat = etat.expedier(itineraireValide());
+    }
+
+    public void confirmerLivraison() {
+        etat = etat.confirmerLivraison();
+    }
+
+    public EtatExpedition getEtat() {
+        return etat;
     }
 
     public Colis getColis() {
