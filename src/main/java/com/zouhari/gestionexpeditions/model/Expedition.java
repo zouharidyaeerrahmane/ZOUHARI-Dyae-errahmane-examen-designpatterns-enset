@@ -1,9 +1,12 @@
 package com.zouhari.gestionexpeditions.model;
 
+
+import com.zouhari.gestionexpeditions.model.state.*;
+import com.zouhari.gestionexpeditions.model.observer.ExpeditionObserver;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import com.zouhari.gestionexpeditions.model.state.*;
 
 /**
  * @author ZOUHARI Dyae errahmane
@@ -14,6 +17,8 @@ public class Expedition {
     private final Colis colis;
     private final List<Troncon> itineraire = new ArrayList<>();
     private EtatExpedition etat = new Preparation();
+
+    private final List<ExpeditionObserver> observers = new ArrayList<>();
 
     public Expedition(Colis colis) {
         this.colis = Objects.requireNonNull(colis);
@@ -57,11 +62,35 @@ public class Expedition {
 
     public void expedier() {
         etat = etat.expedier(itineraireValide());
+        notifyObservers();
     }
 
     public void confirmerLivraison() {
         etat = etat.confirmerLivraison();
+        notifyObservers();
     }
+
+    // Observer
+
+    public void addObserver(ExpeditionObserver observer) {
+        Objects.requireNonNull(observer);
+
+        if (!observers.contains(observer)) {
+            observers.add(observer);
+        }
+    }
+
+    public void removeObserver(ExpeditionObserver observer) {
+        observers.remove(observer);
+    }
+
+    private void notifyObservers() {
+        for (ExpeditionObserver observer : List.copyOf(observers)) {
+            observer.update(this);
+        }
+    }
+
+    // Getters
 
     public EtatExpedition getEtat() {
         return etat;

@@ -1,14 +1,9 @@
 package com.zouhari;
 
 
-import com.zouhari.gestionexpeditions.model.Colis;
-import com.zouhari.gestionexpeditions.model.Site;
-import com.zouhari.gestionexpeditions.model.Troncon;
-import com.zouhari.gestionexpeditions.model.TypeSite;
-
 import com.zouhari.gestionexpeditions.model.*;
 import com.zouhari.gestionexpeditions.model.strategy.*;
-import com.zouhari.gestionexpeditions.model.adapter.*;
+import com.zouhari.gestionexpeditions.model.observer.*;
 
 /**
  * @author ZOUHARI Dyae errahmane
@@ -36,30 +31,20 @@ public class Main {
                 new Troncon(rabat, kenitra, 45, new TarifExpress())
         );
 
-        System.out.println("Etat : " + expedition.getEtat().getNom());
+        ExpeditionObserver tableauDeBord = new TableauDeBord();
+        ExpeditionObserver serviceClient = new ServiceInformationClient();
+
+        expedition.addObserver(tableauDeBord);
+        expedition.addObserver(serviceClient);
+
+        System.out.println("--- Expedition ---");
 
         expedition.expedier();
 
-        System.out.println("Etat : " + expedition.getEtat().getNom());
+        expedition.removeObserver(serviceClient);
 
-        try {
-            expedition.ajouterTroncon(
-                    new Troncon(kenitra, rabat, 45, new TarifStandard())
-            );
-        } catch (IllegalStateException e) {
-            System.out.println(e.getMessage());
-        }
+        System.out.println("--- Livraison ---");
 
         expedition.confirmerLivraison();
-
-        System.out.println("Etat : " + expedition.getEtat().getNom());
-
-        try {
-            expedition.expedier();
-        } catch (IllegalStateException e) {
-            System.out.println(e.getMessage());
-        }
-
-        System.out.println("Etat final : " + expedition.getEtat().getNom());
     }
 }
