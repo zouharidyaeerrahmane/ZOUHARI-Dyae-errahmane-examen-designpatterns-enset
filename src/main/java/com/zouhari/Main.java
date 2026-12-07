@@ -1,9 +1,8 @@
 package com.zouhari;
 
-
 import com.zouhari.gestionexpeditions.model.*;
 import com.zouhari.gestionexpeditions.model.strategy.*;
-import com.zouhari.gestionexpeditions.model.observer.*;
+import com.zouhari.gestionexpeditions.model.decorator.*;
 
 /**
  * @author ZOUHARI Dyae errahmane
@@ -21,30 +20,34 @@ public class Main {
 
         Colis colis = new Colis("COL001", 2.5);
 
+        Troncon t1 = new Troncon(
+                casablanca, rabat, 90, new TarifStandard()
+        );
+
+        Troncon t2 = new Troncon(
+                rabat, kenitra, 45, new TarifExpress()
+        );
+
         Expedition expedition = new Expedition(colis);
 
-        expedition.ajouterTroncon(
-                new Troncon(casablanca, rabat, 90, new TarifStandard())
+        expedition.ajouterTroncon(t1);
+        expedition.ajouterTroncon(t2);
+
+        System.out.printf("Cout sans options : %.2f DH%n",
+                expedition.estimerCout());
+
+        t1.setPolitiqueTarifaire(
+                new SuiviRenforce(t1.getPolitiqueTarifaire())
         );
 
-        expedition.ajouterTroncon(
-                new Troncon(rabat, kenitra, 45, new TarifExpress())
+        System.out.printf("Cout avec suivi renforce : %.2f DH%n",
+                expedition.estimerCout());
+
+        t1.setPolitiqueTarifaire(
+                new ManutentionSpeciale(t1.getPolitiqueTarifaire())
         );
 
-        ExpeditionObserver tableauDeBord = new TableauDeBord();
-        ExpeditionObserver serviceClient = new ServiceInformationClient();
-
-        expedition.addObserver(tableauDeBord);
-        expedition.addObserver(serviceClient);
-
-        System.out.println("--- Expedition ---");
-
-        expedition.expedier();
-
-        expedition.removeObserver(serviceClient);
-
-        System.out.println("--- Livraison ---");
-
-        expedition.confirmerLivraison();
+        System.out.printf("Cout avec les deux options : %.2f DH%n",
+                expedition.estimerCout());
     }
 }
